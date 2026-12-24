@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--blue:#40318d;--sky:#a59bea;--case:#c9bda3;--caseD:#a39679;--key:#2f2922;--red:#d8322a;--ink:#f4f1ff}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}#app,#app *{touch-action:none}
 html,body{height:100%;margin:0}
 body{background:var(--blue);color:var(--ink);font:16px/1.4 "Pixelify Sans",ui-monospace,Menlo,monospace;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
@@ -83,7 +83,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <p id="mp">Lišky jsou v kurníku. Vyžeň je vajíčky a postup dál.</p>
 <ul id="foes"></ul>
 <button id="go">Hrát sám</button><button id="duo">Hrát ve dvou</button><button id="again">Začít znovu</button>
-<p id="best"></p><small id="off" style="color:var(--sky);font-size:14px">Verze 3</small></div></div>
+<p id="best"></p><small id="off" style="color:var(--sky);font-size:14px">Verze 4</small></div></div>
 <div id="pair"><div class="in"><h2>Hra ve dvou</h2><p id="err" role="alert" hidden></p>
 <p id="t1"></p><button id="host" class="red">Založit hru</button><button id="join">Připojit se</button>
 <canvas id="qr" hidden></canvas><p id="t2"></p><video id="v" playsinline muted autoplay hidden></video>
@@ -12771,6 +12771,8 @@ const rel=e=>{if(e.pointerId===sid){sid=null;stick.d=-1;knob.style.transform=''}
 zl.addEventListener('pointerup',rel);zl.addEventListener('pointercancel',rel);
 let fid=null;zr.addEventListener('pointerdown',e=>{e.preventDefault();fid=e.pointerId;try{zr.setPointerCapture(fid)}catch{}fire=tap=true;zr.classList.add('down')});
 const frel=e=>{if(e.pointerId===fid){fire=false;fid=null;zr.classList.remove('down')}};zr.addEventListener('pointerup',frel);zr.addEventListener('pointercancel',frel);
+for(const t of['gesturestart','gesturechange','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+$('app').addEventListener('touchstart',e=>{if(!e.target.closest('button')&&e.cancelable)e.preventDefault()},{passive:false}); // Safari jinak dvojité klepnutí přiblíží
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#menu,#pair'))e.preventDefault()},{passive:false});
 function input(){const f=fire||keys.f||tap;tap=false;return{d:stick.d>=0?stick.d:kd.length?KD[kd[0]]:-1,f:!!f}}
@@ -12926,7 +12928,7 @@ $('foes').innerHTML=[['Zrzka','1 vajíčko, 100 bodů'],['Šedivák','2 vajíčk
 document.querySelectorAll('#foes canvas').forEach((c,i)=>c.getContext('2d').drawImage(spr('fs',i,0,false,false),0,0));
 vol();radar();requestAnimationFrame(loop);
 menu('Kurník v ohrožení','Lišky jsou v kurníku. Vyžeň je vajíčky a postup dál.','Hrát sám',false);Net.fromHash();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('off').textContent='Verze 3. Bez internetu: připraveno'}).catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('off').textContent='Verze 4. Bez internetu: připraveno'}).catch(()=>{});
 window.__t={get off(){return off},get pend(){return pend},get running(){return running},stick,setFire(v){fire=v},get S(){return S},set S(v){S=v},render,radar,hud};
 }
 </script></body></html>
