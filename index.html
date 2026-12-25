@@ -78,6 +78,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #ffs p{margin:0 0 6px;color:#fff}#ffs div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#ffs button{background:#33276f;border-radius:8px;min-height:56px;font-size:19px;font-weight:700;line-height:1.1;padding:6px 4px;border:3px solid transparent}#ffs small{display:block;font-size:13px;font-weight:400;color:var(--sky)}#ffs [aria-checked=true]{background:#54449f;border-color:#ffe36e}
 #guide{text-align:left;border-top:3px solid #6a59bd;margin-top:8px;padding-top:16px;display:grid;gap:10px;line-height:1.45}#guide h2{margin:0;font-size:28px;line-height:1.1}#guide h3{margin:8px 0 -4px;font-size:20px;color:#ffe36e;font-weight:600}#guide b{color:#fff}
 #msg.m3.top{place-content:center;padding-top:0}
+#msg.play.play{place-content:start center;padding:0 8px;opacity:.85}#msg.play b,#msg.play span{background:none;padding:0;line-height:1.15;text-shadow:0 0 3px #000,0 0 3px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}#msg.play b{font-size:17px}#msg.play span{font-size:14px}
+#msg.play{padding-top:var(--t)!important}#msg.play.m3{padding:var(--m) 45% 0 var(--l)!important;place-content:start;justify-items:start;text-align:left}
 #pair{position:fixed;inset:0;z-index:6;background:var(--blue);display:none;overflow:auto}#pair.on{display:grid}
 #pair .in{margin:auto;width:min(100%,430px);padding:16px 20px 28px;display:grid;gap:13px;text-align:center}#pair h2{margin:0;font-size:30px;line-height:1.05}#pair p{margin:0}
 #qr{width:min(100%,240px);margin:auto;background:#fff;border-radius:6px;display:block;image-rendering:pixelated}
@@ -99,7 +101,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <button id="go">Hrát sám</button><button id="duo">Hrát s parťáky</button><button id="add" hidden>Přidat dalšího hráče</button><button id="vrb" hidden>Chci hrát v brýlích</button><button id="again">Začít znovu</button>
 <div id="ffs" hidden><p id="ffl">Když vajíčko trefí parťáka</p><div role="radiogroup" aria-labelledby="ffl"><button id="ff2" role="radio">Zemře<small>přijde o život</small></button><button id="ff1" role="radio">Omdlí<small>na 5 sekund</small></button><button id="ff0" role="radio">Nic<small>proletí skrz</small></button></div></div>
 <div id="ipd" hidden><span>Obraz v brýlích se dvojí? Posuň ho.</span><button id="im">K sobě</button><button id="ip">Od sebe</button></div><button id="quit" hidden>Ukončit brýle</button>
-<p id="best"></p><section id="hs" hidden></section><small id="off" style="color:var(--sky);font-size:14px">Verze 10</small>
+<p id="best"></p><section id="hs" hidden></section><small id="off" style="color:var(--sky);font-size:14px">Verze 11</small>
 <article id="guide"><h2>Návod</h2>
 <p>Vyčisti kurník od všech lišek a postoupíš do dalšího. Každý je rychlejší, má víc lišek a víc odolných. Začínáš se 3 životy a za každý dohraný kurník dostaneš jeden navíc. Nesmí tě chytit liška ani trefit kost.</p>
 <h3>Ovládání</h3>
@@ -12987,7 +12989,7 @@ function vrHud(p,cam,shift,cy){ // údaje, mapa a zprávy; 320×300 jednotek kol
     else{map3(CX+30,cy-98,58);let y=cy-78;const L=(t,c)=>{text(t,CX-54,y,11,c);y+=14};L('Skóre '+p.score,HCOL[p.i]);L('Kurník '+S.level,'#fff');L('Životy '+p.lives,'#ffe36e');for(const q of S.players)if(q!==p)L('Parťák '+q.score,HCOL[q.i]);if(cam!==p)text('Díváš se od parťáka',CX,cy+50,11,'#ffe36e')}
     if(p.stun>0){X.fillStyle='#ffe36e';for(let i=0;i<6;i++){const a=performance.now()/300+i;X.fillRect(CX+Math.cos(a)*34,cy-30+Math.sin(a)*7,4,4)}text(Math.ceil(p.stun/60),CX,cy-24,18,'#ffe36e')}
     for(const q of pops)text('+'+q.t,CX,cy-22-(40-q.l)*.5,14,'#ffe36e')}
-  const T=VR.txt||(curMsg[0]?curMsg:null);if(T&&!VR.txt&&S?.phase==='play'){text(T[0],CX,cy+40,12,'#fff');if(T[1])lines(T[1],cy+52,8,'#ffe36e',42)}else if(T){X.fillStyle='rgba(0,0,0,.72)';X.fillRect(CX-92,cy-40,184,VR.txt?74:46);const y=lines(T[0],cy-20,17,'#fff',19);if(T[1])lines(T[1],y-4,10,'#ffe36e',34);
+  const T=VR.txt||(curMsg[0]?curMsg:null);if(T&&!VR.txt&&S?.phase==='play'){X.globalAlpha=.8;text(T[0],CX,cy+40,12,'#fff');if(T[1])lines(T[1],cy+52,8,'#ffe36e',42);X.globalAlpha=1}else if(T){X.fillStyle='rgba(0,0,0,.72)';X.fillRect(CX-92,cy-40,184,VR.txt?74:46);const y=lines(T[0],cy-20,17,'#fff',19);if(T[1])lines(T[1],y-4,10,'#ffe36e',34);
     if(VR.txt&&!Ctl.on){X.fillStyle='rgba(0,0,0,.72)';X.fillRect(CX-92,cy+36,184,20);X.fillStyle='#d8322a';X.fillRect(CX-92,cy+36,184*Math.min(1,VR.up/90),20);text('Pohled nahoru: '+VR.go,CX,cy+50,10,'#fff')}}
   X.restore()}
 function renderVR(){if(VR.txt&&!Ctl.on){const n=performance.now(),d=Math.min(12,(n-(VR.ut||n))/16.7);VR.ut=n;VR.up=VR.pitch>.42?VR.up+d:Math.max(0,VR.up-3*d);if(VR.up>90){VR.up=0;saveScore();goAct()}}
@@ -13117,7 +13119,7 @@ function foxSound(){const me=S.players[meI];if(!AC)return;let close=0;
   duck+=((1-.6*close)-duck)*.06;if(opt.m)mus.gain.value=.42*duck} // hudba ustoupí, když je liška blízko
 
 /* ---------- průběh ---------- */
-let curMsg=['',''];function msg(a,b='',ticks=0,top=false){curMsg=[a,b];const m=$('msg');m.className=(a?'on':'')+(top?' top':'')+(S?.mode&&a!=='Kurník uhájen!'?' m3':'');m.firstElementChild.textContent=a;m.lastElementChild.textContent=b;m.lastElementChild.style.display=b?'':'none';msgT=ticks}
+let curMsg=['',''];function msg(a,b='',ticks=0,top=false){curMsg=[a,b];const m=$('msg');m.className=(a?'on':'')+(top?' top':'')+(top&&ticks>0?' play':'')+(S?.mode&&a!=='Kurník uhájen!'?' m3':'');m.firstElementChild.textContent=a;m.lastElementChild.textContent=b;m.lastElementChild.style.display=b?'':'none';msgT=ticks}
 const buzz=n=>{if(VR.on){if(Ctl.on)Ctl.send({k:'bz',n});return}try{navigator.vibrate?.(n)}catch{}};
 function events(E){for(const e of E){const[n,a,b,c,d]=e;
   if(n==='shot'){play('shot');if(a===meI)gun=15}if(n==='splat'){burst(a,b,['#fff6d8','#ffc531'],8,.8,20);play('splat')}if(n==='chip')burst(a,b,['#f3ead2'],4,.6,14);
@@ -13288,7 +13290,7 @@ $('vr').addEventListener('pointerup',()=>{clearTimeout(vh);if(VR.on&&!Ctl.on&&pe
 for(const e of['touchend','click'])addEventListener(e,()=>{if(!AC||AC.state!=='running')audio()},{passive:true}); // iPhone pustí zvuk až po dotyku
 $('bm').onclick=()=>{opt.m=!opt.m;store.set('m',opt.m);vol()};$('bs').onclick=()=>{opt.s=!opt.s;store.set('s',opt.s);vol()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.phase!=='over')pause();AC?.suspend()}else AC?.resume()});
-function fit(){const b=$('scr').getBoundingClientRect(),z=Math.max(120,Math.floor(Math.min(b.width-14,(b.height-14)*872/972)));cv.style.width=z+'px';cv.style.height=z*972/872+'px'}
+function fit(){const b=$('scr').getBoundingClientRect(),z=Math.max(120,Math.floor(Math.min(b.width-14,(b.height-14)*872/972)));const t=(b.height-z*972/872)/2;$('scr').style.setProperty('--t',Math.max(2,t+5)+'px');$('scr').style.setProperty('--m',Math.max(2,t+z*.36)+'px');$('scr').style.setProperty('--l',Math.max(8,(b.width-z)/2+8)+'px');cv.style.width=z+'px';cv.style.height=z*972/872+'px'}
 const ro=new ResizeObserver(fit);ro.observe($('scr'));
 // úvodní obrázek a přehled lišek
 {const x=$('art').getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#0c0a14';x.fillRect(0,0,640,300);x.fillStyle='#fff';for(let i=0;i<40;i++)x.fillRect(i*173%640,i*61%170,4,4);
@@ -13301,7 +13303,7 @@ $('foes').innerHTML=[['Zrzka','1 vajíčko, 100 bodů'],['Šedivák','2 vajíčk
 document.querySelectorAll('#foes canvas').forEach((c,i)=>c.getContext('2d').drawImage(spr(i===3?'ws':'fs',i,0,false,false),0,0));
 vol();radar();requestAnimationFrame(loop);
 menu('Kurník v ohrožení','Lišky jsou v kurníku. Vyžeň je vajíčky a postup dál.','Hrát sám',false);setMode(mode,true);fromHash();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('off').textContent='Verze 10. Bez internetu: připraveno'}).catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('off').textContent='Verze 11. Bez internetu: připraveno'}).catch(()=>{});
 window.__t={get GL3(){return GL3},get meI(){return meI},VR,head,renderVR,get duoInfo(){return{isPad,mateVR,mateBusy,busy}},pad,get mode(){return mode},get off(){return off},get pend(){return pend},get running(){return running},stick,setSid(v){sid=v},setMode,setFire(v){fire=v},get S(){return S},set S(v){S=v},render,radar,hud};
 }
 </script></body></html>
