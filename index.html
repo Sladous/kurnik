@@ -75,6 +75,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #cl{left:0;width:52%;background:#3a3226;color:#c9bda3}#cr{right:0;width:48%;background:#b3241d;color:#fff}#cr.down{background:#ff5a4a}
 #cl i{position:absolute;width:150px;height:150px;border-radius:50%;border:6px solid #857a61;left:50%;top:50%;margin:-75px}#cl u{position:absolute;width:74px;height:74px;border-radius:50%;background:var(--red);left:50%;top:50%;margin:-37px}
 #cl span{position:absolute;bottom:14px;font-size:16px;font-weight:400}#ctl #cp{left:calc(52% - 75px);width:150px;bottom:auto;height:52px;background:#1f1b17;color:#fff;font-size:16px;border-radius:0 0 12px 12px}#ctl #cp.hold{background:#6a59bd}
+#ffs p{margin:0 0 6px;color:#fff}#ffs div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#ffs button{background:#33276f;border-radius:8px;min-height:56px;font-size:19px;font-weight:700;line-height:1.1;padding:6px 4px;border:3px solid transparent}#ffs small{display:block;font-size:13px;font-weight:400;color:var(--sky)}#ffs [aria-checked=true]{background:#54449f;border-color:#ffe36e}
 #guide{text-align:left;border-top:3px solid #6a59bd;margin-top:8px;padding-top:16px;display:grid;gap:10px;line-height:1.45}#guide h2{margin:0;font-size:28px;line-height:1.1}#guide h3{margin:8px 0 -4px;font-size:20px;color:#ffe36e;font-weight:600}#guide b{color:#fff}
 #msg.m3.top{place-content:center;padding-top:0}
 #pair{position:fixed;inset:0;z-index:6;background:var(--blue);display:none;overflow:auto}#pair.on{display:grid}
@@ -96,8 +97,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <div id="modes" role="radiogroup" aria-label="Pohled"><button id="m2" role="radio">2D<small>bludiště shora</small></button><button id="m3" role="radio">3D<small>očima slepice</small></button><button id="m4" role="radio">Brýle<small>3D na hlavě</small></button></div>
 <form id="hsf" hidden><label for="hsn">Nejlepší desítka! Napiš jméno</label><input id="hsn" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button id="hss">Uložit</button></form>
 <button id="go">Hrát sám</button><button id="duo">Hrát ve dvou nebo ve třech</button><button id="add" hidden>Přidat třetího hráče</button><button id="vrb" hidden>Chci hrát v brýlích</button><button id="again">Začít znovu</button>
+<div id="ffs" hidden><p id="ffl">Když vajíčko trefí parťáka</p><div role="radiogroup" aria-labelledby="ffl"><button id="ff2" role="radio">Zemře<small>přijde o život</small></button><button id="ff1" role="radio">Omdlí<small>na 5 sekund</small></button><button id="ff0" role="radio">Nic<small>proletí skrz</small></button></div></div>
 <div id="ipd" hidden><span>Obraz v brýlích se dvojí? Posuň ho.</span><button id="im">K sobě</button><button id="ip">Od sebe</button></div><button id="quit" hidden>Ukončit brýle</button>
-<p id="best"></p><section id="hs" hidden></section><small id="off" style="color:var(--sky);font-size:14px">Verze 8</small>
+<p id="best"></p><section id="hs" hidden></section><small id="off" style="color:var(--sky);font-size:14px">Verze 9</small>
 <article id="guide"><h2>Návod</h2>
 <p>Vyčisti kurník od všech lišek a postoupíš do dalšího. Každý je rychlejší, má víc lišek a víc odolných. Začínáš se 3 životy a za každý dohraný kurník dostaneš jeden navíc. Nesmí tě chytit liška ani trefit kost.</p>
 <h3>Ovládání</h3>
@@ -119,7 +121,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <h3>Ve dvou a ve třech</h3>
 <p>Připojte telefony ke stejné Wi-Fi nebo hotspotu. Jeden dá <b>Hrát ve dvou nebo ve třech</b> a <b>Založit hru</b>, druhý naskenuje jeho kód fotoaparátem. Pak první namiří na kód, který se objeví na druhém.</p>
 <p><b>Třetí hráč:</b> kdo hru založil, klepne na <b>Přidat třetího hráče</b> a stejně spáruje další telefon. Slepice jsou bílá, žlutá a zelená.</p>
-<p>Když trefíš parťáka, na 5 sekund ho omráčíš. Kdo přijde o všechny životy, vrátí se v dalším kurníku, pokud ho druhý dočistí.</p></article></div></div>
+<p>Před hrou si zvolíte, co se stane, když vajíčko trefí parťáka: <b>zemře</b> a přijde o život, <b>omdlí</b> na 5 sekund, nebo vajíčko <b>proletí</b> skrz něj bez následků. Kdo přijde o všechny životy, vrátí se v dalším kurníku, pokud ho druhý dočistí.</p></article></div></div>
 <div id="vr" class="land"><canvas></canvas></div>
 <div id="ctl" class="land"><div id="cl"><i></i><u></u><span>Chůze, do stran otočení</span></div><div id="cr">Vejce</div><div id="cp">Podrž: pauza</div></div>
 <div id="pair"><div class="in"><h2 id="ph">Společná hra</h2><p id="err" role="alert" hidden></p>
@@ -182,7 +184,7 @@ function step3(s,p,inp){let d=inp.d<0?enc3(0,0):inp.d,m,t=0;if(d>=1000){d-=1000;
     for(const f of s.foxes){const[x,y]=pos(f),n=Math.hypot(x-p.x,y-p.y),q=norm(Math.atan2(y-p.y,x-p.x)-p.a);if(n<170&&Math.abs(q)<b&&sees(s,p.x,p.y,x,y)){b=Math.abs(q);a=p.a+q}}
     s.eggs.push({o:p.i,x:p.x,y:p.y,a,c:p.c,r:p.r,d:0,p:0});s.ev.push(['shot',p.i])}}
 function newGame(seed,players=1,mode=0){
-  const s={mode,rng:seed|0,level:0,players:[],foxes:[],eggs:[],bones:[],id:1,ev:[],dbl:false,dblNext:false};
+  const s={mode,ff:1,rng:seed|0,level:0,players:[],foxes:[],eggs:[],bones:[],id:1,ev:[],dbl:false,dblNext:false};
   for(let i=0;i<players;i++)s.players.push({i,lives:3,score:0,c:0,r:0,d:0,p:0});
   nextLevel(s);return s}
 function place(s,p,first){Object.assign(p,{c:p.i===1?0:N-1,r:p.i===2?0:N-1,d:p.i===1?0:2,p:0,mv:false,safe:first?90:150,stun:0,dead:0,out:p.lives<=0});
@@ -197,7 +199,7 @@ function spawn(s,k){let c,r,n=0;
   do{c=ri(s,N);r=ri(s,N);n++}while(n<60&&s.players.some(p=>!p.out&&Math.abs(p.c-c)+Math.abs(p.r-r)<5));
   const ds=[0,1,2,3].filter(d=>open(s,c,r,d)&&!isDoor(c,r,d));
   s.foxes.push({id:s.id++,k,hp:KIND[k].hp,c,r,d:ds[ri(s,ds.length)],p:0,hurt:0,age:0});s.ev.push(['spawn',k,(c+.5)*CELL,(r+.5)*CELL])}
-function killPlayer(s,p){const[x,y]=pos(p);p.lives--;p.dead=100;s.ev.push(['die',p.i,x,y])}
+function killPlayer(s,p){const[x,y]=pos(p);p.lives--;p.dead=100;s.ev.push(['die',p.i,x,y,p.lives])}
 function stepPlayer(s,p,inp){
   if(p.out)return;
   if(p.dead>0){if(--p.dead===0){if(p.lives>0)place(s,p);else p.out=true}return}
@@ -260,8 +262,8 @@ function step(s,inputs){
           if(f.k===0&&s.reds--<=s.grey)spawn(s,1);
           if(f.k===1&&s.greys--<=s.dark)spawn(s,2)}
         return false}
-      const q=s.players.find(p=>p.i!==e.o&&!p.out&&!p.dead&&!p.stun&&!p.safe&&near(p,e,9));
-      if(q){q.stun=STUN;s.ev.push(['stun',q.i,e.o]);return false}}
+      const q=s.ff&&s.players.find(p=>p.i!==e.o&&!p.out&&!p.dead&&!p.stun&&!p.safe&&near(p,e,9));
+      if(q){if(s.ff===2){s.ev.push(['ffk',q.i,e.o]);killPlayer(s,q)}else{q.stun=STUN;s.ev.push(['stun',q.i,e.o])}return false}}
     return true});
   s.bones=s.bones.filter(b=>{if(!stepShot(s,b,2)){const[x,y]=pos(b);s.ev.push(['chip',x,y]);return false}
     const p=s.players.find(p=>!p.out&&!p.dead&&!p.safe&&near(p,b,8));if(p){killPlayer(s,p);return false}return true});
@@ -273,7 +275,7 @@ function step(s,inputs){
     else{s.phase='clear';s.t=0;s.bones=[];s.eggs=[];s.bonus=250*s.level;for(const p of s.players)p.score+=s.bonus;s.ev.push(['clear'])}}
   return s}
 /* Stav hry zabalený do krátké zprávy pro druhý telefon */
-const R4=x=>Math.round(x*1e4)/1e4,PK=['i','lives','score','c','r','d','p','mv','safe','stun','dead','out','gone','x','y','a','cd'],FK=['id','k','hp','c','r','d','p','hurt','age','seen'],BK=['o','c','r','d','p','x','y','a'],SK=['mode','rng','level','phase','t','time','door','dbl','dblNext','weasel','boss','grey','dark','reds','greys','id','bonus','back'];
+const R4=x=>Math.round(x*1e4)/1e4,PK=['i','lives','score','c','r','d','p','mv','safe','stun','dead','out','gone','x','y','a','cd'],FK=['id','k','hp','c','r','d','p','hurt','age','seen'],BK=['o','c','r','d','p','x','y','a'],SK=['mode','ff','rng','level','phase','t','time','door','dbl','dblNext','weasel','boss','grey','dark','reds','greys','id','bonus','back'];
 const ro=(o,K)=>K.map(k=>{const v=o[k];return v===true?1:v===false?0:v===undefined?null:k==='p'||k==='x'||k==='y'||k==='a'?R4(v):v}),un=(a,K)=>Object.fromEntries(K.map((k,i)=>[k,a[i]]));
 const ser=s=>[ro(s,SK),s.g.map(x=>x.toString(16)).join(''),s.players.map(p=>ro(p,PK)),s.foxes.map(f=>ro(f,FK)),s.eggs.map(b=>ro(b,BK)),s.bones.map(b=>ro(b,BK))];
 const deser=a=>({...un(a[0],SK),g:[...a[1]].map(x=>parseInt(x,16)),players:a[2].map(p=>un(p,PK)),foxes:a[3].map(f=>un(f,FK)),eggs:a[4].map(b=>un(b,BK)),bones:a[5].map(b=>un(b,BK)),ev:[]});
@@ -13122,9 +13124,10 @@ function events(E){for(const e of E){const[n,a,b,c,d]=e;
   if(n==='hit'){burst(a,b,['#fff6d8','#ffc531'],14,1.1);play('hit')}
   if(n==='kill'){burst(b,c,[PAL[a].F,PAL[a].W,'#ffc531'],22,1.4);pops.push({t:d,x:b,y:c,l:40});play('kill');buzz(20)}
   if(n==='bone'||n==='warp')play(n);if(n==='warp'&&S.mode&&a===meI)flash=12;
+  if(n==='ffk'){if(a===meI)msg('Trefil tě parťák!','Přišel jsi o život',110,true);else if(b===meI)msg('Trefil jsi parťáka!','Přišel o život',110,true)}
   if(n==='stun'){play('hit');play('cluck');if(a===meI){buzz(80);msg('Trefil tě parťák!','Pět sekund se ti motá hlava',90,true)}else if(b===meI)msg('Trefil jsi parťáka!','Pět sekund se mu motá hlava',90,true)}
   if(n==='teleport'){burst(a,b,['#d8322a','#ffe36e'],16,1);burst(c,d,['#d8322a','#ffe36e'],16,1);play(n)}
-  if(n==='die'){burst(b,c,['#fff','#b9b4d6','#e8412f'],34,1.6,60);shake=a===meI?14:5;play('die');if(a===meI)buzz([60,40,90]);const q=S.players[a];if(S.players.length>1&&q.lives<=0&&S.players.some(p=>p.i!==a&&!p.out&&p.lives>0))a===meI?msg('Jsi mimo hru','Parťák tě zachrání, když kurník dočistí',200,true):msg('Zachraň parťáka!','Dočisti kurník a vrátí se',160,true)}
+  if(n==='die'){burst(b,c,['#fff','#b9b4d6','#e8412f'],34,1.6,60);shake=a===meI?14:5;play('die');if(a===meI)buzz([60,40,90]);if(S.players.length>1&&d<=0&&S.players.some(p=>p.i!==a&&!p.out&&p.lives>0))a===meI?msg('Jsi mimo hru','Parťák tě zachrání, když kurník dočistí',200,true):msg('Zachraň parťáka!','Dočisti kurník a vrátí se',160,true)}
   if(n==='weasel'){msg('Lasička!','Tref ji, než uteče: příště dvojité skóre',130,true);play('alarm')}
   if(n==='boss'){msg('Velký lišák!','Vydrží šest vajíček a mizí',150,true);play('alarm')}
   if(n==='escape')msg('Lasička utekla','',80,true);
@@ -13140,6 +13143,9 @@ const VR={on:false,got:false,yaw:0,pitch:0,roll:0,off:0,lv:0,pd:0,up:0,go:'',x:0
 let mode=store.get('mode',0),isPad=false,hsq=null,mateVR=false,mateBusy=false,busy=false;const duo=()=>Net.on,padOn=()=>Ctl.on&&Ctl.host;
 function setMode(m,quiet){mode=m;store.set('mode',m);$('m2').setAttribute('aria-checked',!m);$('m3').setAttribute('aria-checked',m===1);$('m4').setAttribute('aria-checked',m===2);buttons();scores();if(Net.on&&!quiet)Net.send({k:'mode',m})}
 $('m2').onclick=()=>setMode(0);$('m3').onclick=()=>setMode(1);$('m4').onclick=()=>setMode(2);
+let ff=[0,1,2].includes(store.get('ff',1))?store.get('ff',1):1;
+function setFF(v,quiet){if(![0,1,2].includes(v))return;ff=v;store.set('ff',v);for(const i of[0,1,2])$('ff'+i).setAttribute('aria-checked',i===v);if(!quiet)Net.send({k:'ff',v})}
+for(const i of[0,1,2])$('ff'+i).onclick=()=>setFF(i);setFF(ff,true);
 /* Dva telefony: první počítá hru, druhý si ji předpovídá dopředu a průběžně srovnává podle prvního. */
 let seq=0,pend=[],lastD=[],snapN=0,lastSnap=0,sendT=0,freeze=false,mates=0;
 const others=()=>LINKS.filter(l=>l.on);
@@ -13167,13 +13173,14 @@ function hubMsg(m,l){
   if(m.k==='me'){l.busy=m.busy;l.vr=m.vr;tell();if(!S&&!busy)duoMenu();return}
   if(m.k==='info'){mates=m.n;mateVR=!!m.vr;mateBusy=!!m.busy;if(!S){meI=m.i;if(!busy)duoMenu()}return}
   if(m.k==='start'&&!Net.host){S=deser(m.s);meI=m.i;begin2();resume(true)}
-  if(m.k==='mode'){setMode(m.m,true);if(Net.host)Net.send(m,l)}if(m.k==='new'&&Net.host&&!running&&!busy&&!mateBusy){setMode(m.m,true);start()}
+  if(m.k==='mode'){setMode(m.m,true);if(Net.host)Net.send(m,l)}if(m.k==='ff'){setFF(m.v,true);if(Net.host)Net.send(m,l)}
+  if(m.k==='new'&&Net.host&&!running&&!busy&&!mateBusy){setMode(m.m,true);start()}
   if(Net.host&&(m.k==='pause'||m.k==='resume'))Net.send(m,l);
   if(m.k==='pause'&&running)pause(true);if(m.k==='resume'&&S&&!running&&S.phase!=='over')resume(true);
   if(m.k==='gone'){msg('Hráč se odpojil','Hrajete dál bez něj',120,true)}
   if(m.k==='e'&&S&&!Net.host){if(m.s)S=deser(m.s);events(m.e.filter(e=>!(e[0]==='shot'&&e[1]===meI)))}}
 function hubOpen(l){if(!l.host){meI=1;S=null;running=false;mateVR=mateBusy=busy=false;opt.m=false;vol()}else{l.vr=l.busy=0;busy=false;if(!S)meI=0}
-  if(mode===2)setMode(1,true);if(l.host){l.send({k:'mode',m:mode});tell()}if(!S)duoMenu()}
+  if(mode===2)setMode(1,true);if(l.host){l.send({k:'mode',m:mode});l.send({k:'ff',v:ff});tell()}if(!S)duoMenu()}
 function hubLost(l){l.vr=l.busy=0;
   if(l.host&&others().length){const p=S?.players[l.pi];l.pi=0;if(p&&S.phase!=='over'){p.gone=1;p.lives=0;p.out=true;p.dead=0;p.stun=0;Net.send({k:'gone'});msg('Hráč se odpojil','Hrajete dál bez něj',120,true)}tell();if(!S&&!busy)duoMenu();return}
   if(l.host)l.pi=0;mateVR=mateBusy=busy=false;mates=0;S=null;running=false;meI=0;opt.m=store.get('m',true);vol();msg('');menu('Spojení se přerušilo','Spárujte telefony znovu, nebo hraj sám.','Hrát sám',false)}
@@ -13196,7 +13203,7 @@ function menu(h,p,go,again){if(VR.on){$('menu').classList.remove('on');VR.go=go;
   $('mt').textContent=h;$('mp').textContent=p;go0=go;again0=again;buttons();form();scores();
   const b=store.get(Net.on?'best2':'best',0);$('best').textContent=b&&!isPad?(Net.on?'Nejlepší společné skóre ':'Nejlepší skóre ')+b:'';$('menu').scrollTop=0;$('menu').classList.add('on')}
 function buttons(){const free=!Net.on&&!isPad&&!padOn();$('go').textContent=free&&mode===2&&!S?'Připravit brýle':go0;$('again').style.display=again0?'block':'none';$('duo').style.display=!free||again0||mode===2?'none':'block';
-  $('modes').style.display=again0||isPad||padOn()||mateVR||busy?'none':'';$('m4').hidden=!free;$('modes').style.gridTemplateColumns=free?'':'1fr 1fr';$('ipd').hidden=!isPad;$('quit').hidden=!(isPad||padOn());$('guide').hidden=isPad||padOn();$('vrb').hidden=!(Net.on&&!S&&!VR.on&&!padOn());$('add').hidden=!(Net.host&&!S&&!VR.on&&!padOn()&&others().length<2)}
+  $('modes').style.display=again0||isPad||padOn()||mateVR||busy?'none':'';$('m4').hidden=!free;$('modes').style.gridTemplateColumns=free?'':'1fr 1fr';$('ipd').hidden=!isPad;$('quit').hidden=!(isPad||padOn());$('guide').hidden=isPad||padOn();$('vrb').hidden=!(Net.on&&!S&&!VR.on&&!padOn());$('ffs').hidden=!(Net.on&&!S&&!isPad&&!padOn());$('add').hidden=!(Net.host&&!S&&!VR.on&&!padOn()&&others().length<2)}
 function duoMenu(){const n=mates>1?'Jste tři. ':'';menu(mateBusy?'Chvilku strpení':'Spojeno!',(mateBusy?'Parťák se ještě chystá. ':n+(mateVR?'Parťák už má brýle. ':''))+'Hraješ za '+HNAK[meI]+' slepici.'+(mateBusy?'':' Začít může kterýkoli z vás.'),mateBusy?'Čekáme na parťáka':'Hrát spolu',false)}
 /* ---------- nejlepší skóre, uložené jen v telefonu ---------- */
 const table=()=>{const t=store.get('hs',{});return t&&typeof t==='object'?t:{}};
@@ -13210,7 +13217,7 @@ function scores(){const box=$('hs'),t=table(),k=isPad||padOn()||mode===2||VR.on|
   for(const[h,l]of L){el(box,'h3',h);const o=el(box,'ol');for(const e of l){const i=el(o,'li');el(i,'span',e.n);el(i,'small','kurník '+e.l);el(i,'b',e.s)}}}
 function begin2(){hsq=null;VR.lv=0;clearNet();shown='';tick=0;phaseKey='';msg('')}
 function start(){if(!Net.on)meI=0;if(Net.on&&!Net.host){Net.send({k:'new',m:mode});return}
-  P3=[];gun=flash=0;S=newGame((Date.now()^Math.random()*1e9)|0,Net.on?others().length+1:1,VR.on||mateVR?2:mode===2?1:mode);begin2();if(Net.on){const s=ser(S);meI=0;others().forEach((l,i)=>{l.pi=i+1;l.send({k:'start',s,i:i+1})})}resume(true)}
+  P3=[];gun=flash=0;S=newGame((Date.now()^Math.random()*1e9)|0,Net.on?others().length+1:1,VR.on||mateVR?2:mode===2?1:mode);S.ff=ff;begin2();if(Net.on){const s=ser(S);meI=0;others().forEach((l,i)=>{l.pi=i+1;l.send({k:'start',s,i:i+1})})}resume(true)}
 function resume(quiet){if(Net.on){if(!quiet)Net.send({k:'resume'});for(const l of LINKS){l.rx=performance.now();l.q=[]}pend=[];off={};Net.awake()}if(VR.on){VR.txt=null;Ctl.rx=performance.now();if(Ctl.on)Ctl.send({k:'play'})}$('menu').classList.remove('on');running=true;acc=0;if(!quiet||AC)audio();document.activeElement?.blur()}
 function pause(quiet){if(!running)return;running=false;stick.d=-1;fire=tap=false;stick.x=stick.y=0;knob.style.transform='';if(Net.on&&!quiet)Net.send({k:'pause'});menu(quiet?'Parťák dal pauzu':'Pauza',`Kurník ${S.level}, skóre ${me().score}`,'Pokračovat',true)}
 function finish(){play('over');const L=S.level,P=S.players,two=P.length>1,sc=P.reduce((a,p)=>a+p.score,0),key=two?'best2':'best',b=store.get(key,0);if(sc>b)store.set(key,sc);
@@ -13294,7 +13301,7 @@ $('foes').innerHTML=[['Zrzka','1 vajíčko, 100 bodů'],['Šedivák','2 vajíčk
 document.querySelectorAll('#foes canvas').forEach((c,i)=>c.getContext('2d').drawImage(spr(i===3?'ws':'fs',i,0,false,false),0,0));
 vol();radar();requestAnimationFrame(loop);
 menu('Kurník v ohrožení','Lišky jsou v kurníku. Vyžeň je vajíčky a postup dál.','Hrát sám',false);setMode(mode,true);fromHash();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('off').textContent='Verze 8. Bez internetu: připraveno'}).catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('off').textContent='Verze 9. Bez internetu: připraveno'}).catch(()=>{});
 window.__t={get GL3(){return GL3},get meI(){return meI},VR,head,renderVR,get duoInfo(){return{isPad,mateVR,mateBusy,busy}},pad,get mode(){return mode},get off(){return off},get pend(){return pend},get running(){return running},stick,setSid(v){sid=v},setMode,setFire(v){fire=v},get S(){return S},set S(v){S=v},render,radar,hud};
 }
 </script></body></html>
