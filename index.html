@@ -96,10 +96,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <p id="mp">Lišky jsou v kurníku. Vyžeň je vajíčky a postup dál.</p>
 <div id="modes" role="radiogroup" aria-label="Pohled"><button id="m2" role="radio">2D<small>bludiště shora</small></button><button id="m3" role="radio">3D<small>očima slepice</small></button><button id="m4" role="radio">Brýle<small>3D na hlavě</small></button></div>
 <form id="hsf" hidden><label for="hsn">Nejlepší desítka! Napiš jméno</label><input id="hsn" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button id="hss">Uložit</button></form>
-<button id="go">Hrát sám</button><button id="duo">Hrát ve dvou nebo ve třech</button><button id="add" hidden>Přidat třetího hráče</button><button id="vrb" hidden>Chci hrát v brýlích</button><button id="again">Začít znovu</button>
+<button id="go">Hrát sám</button><button id="duo">Hrát s parťáky</button><button id="add" hidden>Přidat dalšího hráče</button><button id="vrb" hidden>Chci hrát v brýlích</button><button id="again">Začít znovu</button>
 <div id="ffs" hidden><p id="ffl">Když vajíčko trefí parťáka</p><div role="radiogroup" aria-labelledby="ffl"><button id="ff2" role="radio">Zemře<small>přijde o život</small></button><button id="ff1" role="radio">Omdlí<small>na 5 sekund</small></button><button id="ff0" role="radio">Nic<small>proletí skrz</small></button></div></div>
 <div id="ipd" hidden><span>Obraz v brýlích se dvojí? Posuň ho.</span><button id="im">K sobě</button><button id="ip">Od sebe</button></div><button id="quit" hidden>Ukončit brýle</button>
-<p id="best"></p><section id="hs" hidden></section><small id="off" style="color:var(--sky);font-size:14px">Verze 9</small>
+<p id="best"></p><section id="hs" hidden></section><small id="off" style="color:var(--sky);font-size:14px">Verze 10</small>
 <article id="guide"><h2>Návod</h2>
 <p>Vyčisti kurník od všech lišek a postoupíš do dalšího. Každý je rychlejší, má víc lišek a víc odolných. Začínáš se 3 životy a za každý dohraný kurník dostaneš jeden navíc. Nesmí tě chytit liška ani trefit kost.</p>
 <h3>Ovládání</h3>
@@ -118,9 +118,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <p>Hraj vsedě a jen pár minut. Když se ti udělá špatně, hned přestaň. Brýle vypneš podržením prstu na displeji.</p>
 <h3>Nejlepší skóre</h3>
 <p>Prvních deset výsledků se uloží do telefonu, zvlášť pro 2D, 3D, brýle a hru s parťáky.</p>
-<h3>Ve dvou a ve třech</h3>
-<p>Připojte telefony ke stejné Wi-Fi nebo hotspotu. Jeden dá <b>Hrát ve dvou nebo ve třech</b> a <b>Založit hru</b>, druhý naskenuje jeho kód fotoaparátem. Pak první namiří na kód, který se objeví na druhém.</p>
-<p><b>Třetí hráč:</b> kdo hru založil, klepne na <b>Přidat třetího hráče</b> a stejně spáruje další telefon. Slepice jsou bílá, žlutá a zelená.</p>
+<h3>S parťáky, až ve čtyřech</h3>
+<p>Připojte telefony ke stejné Wi-Fi nebo hotspotu. Jeden dá <b>Hrát s parťáky</b> a <b>Založit hru</b>, druhý naskenuje jeho kód fotoaparátem. Pak první namiří na kód, který se objeví na druhém.</p>
+<p><b>Třetí a čtvrtý hráč:</b> kdo hru založil, klepne na <b>Přidat dalšího hráče</b> a stejně spáruje další telefon. Slepice jsou bílá, žlutá, zelená a modrá.</p>
 <p>Před hrou si zvolíte, co se stane, když vajíčko trefí parťáka: <b>zemře</b> a přijde o život, <b>omdlí</b> na 5 sekund, nebo vajíčko <b>proletí</b> skrz něj bez následků. Kdo přijde o všechny životy, vrátí se v dalším kurníku, pokud ho druhý dočistí.</p></article></div></div>
 <div id="vr" class="land"><canvas></canvas></div>
 <div id="ctl" class="land"><div id="cl"><i></i><u></u><span>Chůze, do stran otočení</span></div><div id="cr">Vejce</div><div id="cp">Podrž: pauza</div></div>
@@ -187,13 +187,13 @@ function newGame(seed,players=1,mode=0){
   const s={mode,ff:1,rng:seed|0,level:0,players:[],foxes:[],eggs:[],bones:[],id:1,ev:[],dbl:false,dblNext:false};
   for(let i=0;i<players;i++)s.players.push({i,lives:3,score:0,c:0,r:0,d:0,p:0});
   nextLevel(s);return s}
-function place(s,p,first){Object.assign(p,{c:p.i===1?0:N-1,r:p.i===2?0:N-1,d:p.i===1?0:2,p:0,mv:false,safe:first?90:150,stun:0,dead:0,out:p.lives<=0});
+function place(s,p,first){Object.assign(p,{c:p.i%2?0:N-1,r:p.i>1?0:N-1,d:p.i%2?0:2,p:0,mv:false,safe:first?90:150,stun:0,dead:0,out:p.lives<=0});
   if(s.mode){let b=0,a=0;for(let d=0;d<4;d++){let c=p.c,r=p.r,n=0;while(n<N&&open(s,c,r,d)&&!isDoor(c,r,d)){[c,r]=next(c,r,d);n++}if(n>b){b=n;a=d}}Object.assign(p,{x:(p.c+.5)*CELL,y:(p.r+.5)*CELL,a:norm(a*Math.PI/2),cd:0})}}
 function nextLevel(s){
   s.level++;s.g=makeMaze(s);s.door=0;s.foxes=[];s.eggs=[];s.bones=[];s.phase='ready';s.t=0;s.time=0;
   s.back=[];s.dbl=s.dblNext;s.dblNext=false;s.weasel=s.level>=2;s.boss=s.level%4===0;
   for(const p of s.players){if(p.gone){}else if(p.lives<=0){p.lives=1;s.back.push(p.i);s.ev.push(['rescue',p.i])}else if(s.level>1){p.lives++;s.ev.push(['life',p.i])}place(s,p,true)}
-  const n=s.mode?Math.min(2+s.level+s.players.length,8):Math.min(3+s.level+s.players.length,9+(s.players.length>2));s.grey=Math.min(s.level,n);s.dark=Math.max(0,Math.min(s.level-1,s.grey));
+  const n=s.mode?Math.min(2+s.level+s.players.length,8):Math.min(3+s.level+s.players.length,9+Math.max(0,s.players.length-2));s.grey=Math.min(s.level,n);s.dark=Math.max(0,Math.min(s.level-1,s.grey));
   s.reds=n;s.greys=s.grey;for(let i=0;i<n;i++)spawn(s,0)}
 function spawn(s,k){let c,r,n=0;
   do{c=ri(s,N);r=ri(s,N);n++}while(n<60&&s.players.some(p=>!p.out&&Math.abs(p.c-c)+Math.abs(p.r-r)<5));
@@ -12744,9 +12744,9 @@ N.cancel=()=>{if(!N.on)reset();err()};
 N._=()=>({pc,R,U,gotA,gotO,payload,stopScan(){scanning=false}});
 N.addHost=()=>{$('pair').classList.add('on');err();return begin('O')};
 Object.defineProperty(N,'waiting',{get:()=>role==='O'&&!got&&!N.on});return N};
-const L1=mkNet(false),L2=mkNet(false),LINKS=[L1,L2],Ctl=mkNet(true);
+const L1=mkNet(false),L2=mkNet(false),L3=mkNet(false),LINKS=[L1,L2,L3],Ctl=mkNet(true);
 /* Net = všichni parťáci dohromady: hostitel je spojený s každým, ostatní jen s hostitelem */
-const Net={get on(){return L1.on||L2.on},get host(){return(L1.on&&L1.host)||(L2.on&&L2.host)},send(m,ex){for(const l of LINKS)if(l.on&&l!==ex)l.send(m)},awake:()=>L1.awake(),open:()=>L1.open(),cancel(){L1.cancel();L2.cancel()},
+const Net={get on(){return LINKS.some(l=>l.on)},get host(){return LINKS.some(l=>l.on&&l.host)},send(m,ex){for(const l of LINKS)if(l.on&&l!==ex)l.send(m)},awake:()=>L1.awake(),open:()=>L1.open(),cancel(){LINKS.forEach(l=>l.cancel())},
   take(s){(LINKS.find(l=>l.waiting)||L1).take(s)},_:()=>(LINKS.find(l=>l.waiting)||L1)._()};
 function fromHash(){let s='';try{s=decodeURIComponent(location.hash);const i=s.indexOf('KUR1~');s=i<0?'':s.slice(i)}catch{}if(!s)return;history.replaceState(null,'',location.pathname);(/^KUR1~[PB]/.test(s)?Ctl:Net).take(s)}
 addEventListener('hashchange',fromHash);
@@ -12769,10 +12769,10 @@ fs:['..........K..K..','..........FK.FK.','..........FFFFF.','..........FFKFFF',
 fd:['..K..........K..','..FK........KF..','..FFK......KFF..','..FFFFFFFFFFFF..','..FFFFFFFFFFFF..','..FFKKFFFFKKFF..','..FFKYFFFFYKFF..','..WWFFFFFFFFWW..','...WWWFFFFWWW...','....WWWKKWWW....','.....WWWWWW.....','....FFFWWFFF....','....FFFWWFFF....'],
 fu:['..K..........K..','..FK........KF..','..FFK......KFF..','..FFFFFFFFFFFF..','..FFFFFFFFFFFF..','..FFFFFWWFFFFF..','...FFFWWWWFFF...','....FFWWWWFF....','.....FFFFFF.....','....FDFFFFDF....','....FDFFFFDF....','....FFDFFDFF....','....FFFDDFFF....'],
 ws:['................','................','................','................','................','...........FF.F.','..........FFFFF.','..........FFKFFK','K.........FFWWW.','KFF...FFFFFFWW..','.FFFFFFFFFFFW...','..DFFFFFFFFFW...','...FFWWWWWFF....','...FF.....FF....','...K......K.....','................']};
-const PAL={hen:{W:'#ffffff',S:'#b9b4d6',R:'#e8412f',Y:'#ffc531',O:'#ff9a2e',K:'#15101f'},hen2:{W:'#ffd93b',S:'#c99a16',R:'#e8412f',Y:'#ff8a1f',O:'#e06a10',K:'#15101f'},hen3:{W:'#6ccf5a',S:'#3a8f35',R:'#e8412f',Y:'#ffc531',O:'#ff9a2e',K:'#15101f'},
+const PAL={hen:{W:'#ffffff',S:'#b9b4d6',R:'#e8412f',Y:'#ffc531',O:'#ff9a2e',K:'#15101f'},hen2:{W:'#ffd93b',S:'#c99a16',R:'#e8412f',Y:'#ff8a1f',O:'#e06a10',K:'#15101f'},hen4:{W:'#4fa8ff',S:'#2466b3',R:'#e8412f',Y:'#ffc531',O:'#ff9a2e',K:'#15101f'},hen3:{W:'#6ccf5a',S:'#3a8f35',R:'#e8412f',Y:'#ffc531',O:'#ff9a2e',K:'#15101f'},
 0:{F:'#f07a26',D:'#a94a12',W:'#fff3e0',K:'#3a1c10',Y:'#fff'},1:{F:'#9fa6b5',D:'#646b7c',W:'#ffffff',K:'#23262f',Y:'#ffe066'},2:{F:'#7a4fc0',D:'#47297a',W:'#d9c4ff',K:'#160a29',Y:'#ff5a4d'},
 3:{F:'#c9925a',D:'#855830',W:'#fff3e0',K:'#3a2414'},4:{F:'#d8322a',D:'#861913',W:'#ffe9d6',K:'#2a0a08',Y:'#ffe066'}};
-const HEN=['hen','hen2','hen3'],HCOL=['#fff','#ffd93b','#8be67a'],HNAME=['bílá','žlutá','zelená'],HNAK=['bílou','žlutou','zelenou'];
+const HEN=['hen','hen2','hen3','hen4'],HCOL=['#fff','#ffd93b','#8be67a','#7cc0ff'],HNAME=['bílá','žlutá','zelená','modrá'],HNAK=['bílou','žlutou','zelenou','modrou'];
 const cache={};
 function spr(name,pal,fr,flip,flash){const k=[name,pal,fr,flip,flash].join();if(cache[k])return cache[k];
   const a=ART[name],rows=a.length===16?a:a.concat(name[0]==='h'?(name==='hs'?(fr?LB:LA):(fr?UB:UA)):(name==='fs'?(fr?FB:FA):(fr?VB:VA)));
@@ -12871,7 +12871,7 @@ function render(){
   if(shake>0){shake--;if(!calm)X.translate(Math.random()*2-1,Math.random()*2-1)}
   // průchody po stranách
   for(const e of[0,W]){const y=DOOR*CELL;if(S.door>0){X.fillStyle='#d8322a';for(let i=1;i<CELL;i+=4)X.fillRect(e-1,y+i,2,2)}else{X.fillStyle='#ffe36e';const o=(performance.now()/90|0)%4,s=e?-1:1;for(let i=0;i<3;i++)X.fillRect(e+s*(2+((i*2+o)%6)),y+CELL/2-.5,1,1)}}
-  const two=S.players.length>1,tri=S.players.length>2;if(tri)for(const p of S.players){const x=[186,30,108][p.i];put(X,'h',HEN[p.i],p.i===1?0:2,0,x-20,W+13,16);text('×'+p.lives,x-3,W+11,9,HCOL[p.i]);text(p.score,x+3,W+21,9,HCOL[p.i])}else for(const p of S.players){const wait=Math.max(0,p.lives-(p.dead||p.out?0:1));
+  const two=S.players.length>1,tri=S.players.length>2;if(tri)for(const p of S.players){const four=S.players.length>3,x=(four?[194,33,86,140]:[186,30,108])[p.i],f=four?8:9;put(X,'h',HEN[p.i],p.i%2?0:2,0,x-(four?22:20),W+13,16);text('×'+p.lives,x-(four?6:3),W+11,f,HCOL[p.i]);text(p.score,x+(four?0:3),W+21,f,HCOL[p.i])}else for(const p of S.players){const wait=Math.max(0,p.lives-(p.dead||p.out?0:1));
     for(let i=0;i<Math.min(wait,two?3:6);i++){const x=CELL/2+i*21+(i?3:0);put(X,'h',HEN[p.i],p.i?0:2,wave(30)&&i===0?1:0,p.i?x:W-x,W+13,17)}}
   if(two&&!tri){text(S.players[1].score,W/2-19,W+(S.dbl?11:16),9,HCOL[1]);text(S.players[0].score,W/2+19,W+(S.dbl?11:16),9,'#fff')}
   if(S.dbl)text('Dvojité skóre',tri?W/2:two?W/2:42,tri?W-3:W+(two?21:16),two?8:10,'#ffe36e');
@@ -12886,7 +12886,7 @@ function render(){
       for(let i=0;i<max;i++)eggShape(X,tx+2.3+i*4.6,ty,1.7,2.4,i<f.hp?'#fff6d8':'#4b4460')}
     X.globalAlpha=1}
   for(const e of S.eggs){const[x,y]=pos(e);eggShape(X,x,y,e.d%2?2.3:3.2,e.d%2?3.2:2.3,'#fff6d8');X.fillStyle='#fff';X.fillRect(x-1,y-1.2,1,1)}
-  for(const p of S.players){if(p.out||p.dead)continue;const[x,y]=vp(p,'p'+p.i);if(two&&p.i===meI&&(S.phase==='ready'||p.safe>0))text('Ty',x,y-11,9,'#ffe36e');if(p.d%2===0)last[p.i]=p.d?-1:1;
+  for(const p of S.players){if(p.out||p.dead)continue;const[x,y]=vp(p,'p'+p.i);if(two&&p.i===meI&&(S.phase==='ready'||p.safe>0))text('Ty',x,y<20?y+17:y-11,9,'#ffe36e');if(p.d%2===0)last[p.i]=p.d?-1:1;
     if(p.safe>0&&p.safe%10<4)continue;put(X,'h',HEN[p.i],p.d,p.mv?Math.floor(p.p*4)%2:0,x,y,18);
     if(p.stun>0){X.fillStyle='#ffe36e';for(let i=0;i<3;i++){const a=performance.now()/220+i*2.1;X.fillRect(x+Math.cos(a)*8-1,y-10+Math.sin(a)*2.5,2,2)}text(Math.ceil(p.stun/60),x,y-14,8,'#ffe36e')}}
   fx()}
@@ -12898,7 +12898,7 @@ function dance(){ // oslava
   if(t%(calm?30:5)===0)parts.push({x:Math.random()*W,y:-4,vx:Math.random()-.5,vy:.6,l:190,c:k[t%5],s:2.4});
   X.fillStyle='#8a5a2b';X.fillRect(38,170,W-76,5);X.fillStyle='#ffe36e';for(let i=0;i<34;i++)X.fillRect(40+i*4,166+(i*7%4),3,5);
   const live=[...S.players].reverse(),n=live.length;
-  live.forEach((p,i)=>{const cx=W/2+(i-(n-1)/2)*(n>2?62:70)+Math.sin(t*.065)*9,cy=134-hop*18,d=[1,0,1,2][Math.floor(t/24)%4];put(X,'h',HEN[p.i],d,fr,cx,cy,n>2?56:68)});
+  live.forEach((p,i)=>{const cx=W/2+(i-(n-1)/2)*(n>3?50:n>2?62:70)+Math.sin(t*.065)*9,cy=134-hop*18,d=[1,0,1,2][Math.floor(t/24)%4];put(X,'h',HEN[p.i],d,fr,cx,cy,n>3?48:n>2?56:68)});
   for(let i=0;i<4;i++){const cx=[24,52,W-52,W-24][i],cy=184-Math.abs(Math.sin(t*.16+i))*9;X.fillStyle='#ffe36e';X.fillRect(cx-5,cy-4,10,8);X.fillRect(cx-3,cy-9,7,6);X.fillStyle='#15101f';X.fillRect(cx+1,cy-7,1.4,1.4);X.fillStyle='#ff9a2e';X.fillRect(cx+4,cy-6,3,2);X.fillRect(cx-2,cy+4,1.4,3);X.fillRect(cx+1,cy+4,1.4,3)}
   fx()}
 /* ---------- 3D: vlastní raycaster, obraz 218×243 bodů jako na starých počítačích ---------- */
@@ -13101,7 +13101,7 @@ function henFace(){const x=rc,p=me();x.imageSmoothingEnabled=false;x.fillStyle='
 function radar(){if(S&&S.mode){if($('rl').textContent!=='Slepice')$('rl').textContent='Slepice';henFace();return}if($('rl').textContent!=='Radar')$('rl').textContent='Radar';const x=rc,k=176/W;x.fillStyle='#10281a';x.fillRect(0,0,176,176);x.fillStyle='#1d4a2e';for(let i=1;i<N;i++){x.fillRect(i*CELL*k,0,1,176);x.fillRect(0,i*CELL*k,176,1)}
   if(!S)return;const dot=(a,c,s)=>{const[u,v]=pos(a);x.fillStyle=c;x.fillRect(u*k-s/2,v*k-s/2,s,s)};
   if(S.phase!=='clear')for(const f of S.foxes)dot(f,['#ff9a3d','#d5dae6','#c08bff','#ffe36e','#ff4a3d'][f.k],f.k===4?20:14);
-  for(const p of S.players)if(!p.out&&!p.dead)dot(p,wave(14)?'#fff':'#8fdc7c',12)}
+  for(const p of S.players)if(!p.out&&!p.dead)dot(p,p.i===meI&&!wave(14)?'#10281a':HCOL[p.i],14)}
 /* lišky je slyšet: dupání podle kroků, čenichání zblízka */
 const thud=(v,k,pan)=>{const t=AC.currentTime,f=[620,540,700,900,400][k]; // střední výšky, aby je zahrál i reproduktor telefonu
   tone(sfx,'triangle',f,t,.075,v*.75,f*.45);hiss(sfx,t,.05,v*1.3,'bandpass',f*1.7,pan,1.2)};
@@ -13203,16 +13203,16 @@ function menu(h,p,go,again){if(VR.on){$('menu').classList.remove('on');VR.go=go;
   $('mt').textContent=h;$('mp').textContent=p;go0=go;again0=again;buttons();form();scores();
   const b=store.get(Net.on?'best2':'best',0);$('best').textContent=b&&!isPad?(Net.on?'Nejlepší společné skóre ':'Nejlepší skóre ')+b:'';$('menu').scrollTop=0;$('menu').classList.add('on')}
 function buttons(){const free=!Net.on&&!isPad&&!padOn();$('go').textContent=free&&mode===2&&!S?'Připravit brýle':go0;$('again').style.display=again0?'block':'none';$('duo').style.display=!free||again0||mode===2?'none':'block';
-  $('modes').style.display=again0||isPad||padOn()||mateVR||busy?'none':'';$('m4').hidden=!free;$('modes').style.gridTemplateColumns=free?'':'1fr 1fr';$('ipd').hidden=!isPad;$('quit').hidden=!(isPad||padOn());$('guide').hidden=isPad||padOn();$('vrb').hidden=!(Net.on&&!S&&!VR.on&&!padOn());$('ffs').hidden=!(Net.on&&!S&&!isPad&&!padOn());$('add').hidden=!(Net.host&&!S&&!VR.on&&!padOn()&&others().length<2)}
-function duoMenu(){const n=mates>1?'Jste tři. ':'';menu(mateBusy?'Chvilku strpení':'Spojeno!',(mateBusy?'Parťák se ještě chystá. ':n+(mateVR?'Parťák už má brýle. ':''))+'Hraješ za '+HNAK[meI]+' slepici.'+(mateBusy?'':' Začít může kterýkoli z vás.'),mateBusy?'Čekáme na parťáka':'Hrát spolu',false)}
+  $('modes').style.display=again0||isPad||padOn()||mateVR||busy?'none':'';$('m4').hidden=!free;$('modes').style.gridTemplateColumns=free?'':'1fr 1fr';$('ipd').hidden=!isPad;$('quit').hidden=!(isPad||padOn());$('guide').hidden=isPad||padOn();$('vrb').hidden=!(Net.on&&!S&&!VR.on&&!padOn());$('ffs').hidden=!(Net.on&&!S&&!isPad&&!padOn());$('add').hidden=!(Net.host&&!S&&!VR.on&&!padOn()&&others().length<3)}
+function duoMenu(){const n=mates>1?(mates>2?'Jste čtyři. ':'Jste tři. '):'';menu(mateBusy?'Chvilku strpení':'Spojeno!',(mateBusy?'Parťák se ještě chystá. ':n+(mateVR?'Parťák už má brýle. ':''))+'Hraješ za '+HNAK[meI]+' slepici.'+(mateBusy?'':' Začít může kterýkoli z vás.'),mateBusy?'Čekáme na parťáka':'Hrát spolu',false)}
 /* ---------- nejlepší skóre, uložené jen v telefonu ---------- */
 const table=()=>{const t=store.get('hs',{});return t&&typeof t==='object'?t:{}};
-function addScore(key,e){if(!/^(2d|3d|vr)[23]?$/.test(key)||!(e?.s>0))return;const t=table(),l=(t[key]||[]).concat({n:String(e.n).slice(0,14),s:+e.s,l:+e.l,d:+e.d}).sort((a,b)=>b.s-a.s).slice(0,10);t[key]=l;store.set('hs',t)}
-function saveScore(){if(!hsq)return;const n=$('hsn').value.trim()||'Slepice';store.set('name'+(/^..[23]$/.test(hsq.key)?'2':''),n);const e={n,s:hsq.s,l:hsq.l,d:Date.now()},key=hsq.key;hsq=null;addScore(key,e);for(const n of[Net,Ctl])if(n.on)n.send({k:'hs',key,e});form();scores()}
+function addScore(key,e){if(!/^(2d|3d|vr)[234]?$/.test(key)||!(e?.s>0))return;const t=table(),l=(t[key]||[]).concat({n:String(e.n).slice(0,14),s:+e.s,l:+e.l,d:+e.d}).sort((a,b)=>b.s-a.s).slice(0,10);t[key]=l;store.set('hs',t)}
+function saveScore(){if(!hsq)return;const n=$('hsn').value.trim()||'Slepice';store.set('name'+(/^..[234]$/.test(hsq.key)?'2':''),n);const e={n,s:hsq.s,l:hsq.l,d:Date.now()},key=hsq.key;hsq=null;addScore(key,e);for(const n of[Net,Ctl])if(n.on)n.send({k:'hs',key,e});form();scores()}
 function gotHs(m){addScore(m.key,m.e);hsq=null;form();scores()}
-function form(){$('hsf').hidden=!hsq;if(hsq&&$('hsf').dataset.k!==hsq.key+hsq.s){$('hsf').dataset.k=hsq.key+hsq.s;$('hsn').value=store.get('name'+(/^..[23]$/.test(hsq.key)?'2':''),'')}}
+function form(){$('hsf').hidden=!hsq;if(hsq&&$('hsf').dataset.k!==hsq.key+hsq.s){$('hsf').dataset.k=hsq.key+hsq.s;$('hsn').value=store.get('name'+(/^..[234]$/.test(hsq.key)?'2':''),'')}}
 $('hsf').onsubmit=e=>{e.preventDefault();$('hsn').blur();saveScore()};
-function scores(){const box=$('hs'),t=table(),k=isPad||padOn()||mode===2||VR.on||mateVR?'vr':mode?'3d':'2d',L=[['Sám',t[k]],['Ve dvou',t[k+'2']],['Ve třech',t[k+'3']]].filter(a=>a[1]?.length);box.hidden=!L.length;box.textContent='';if(!L.length)return;
+function scores(){const box=$('hs'),t=table(),k=isPad||padOn()||mode===2||VR.on||mateVR?'vr':mode?'3d':'2d',L=[['Sám',t[k]],['Ve dvou',t[k+'2']],['Ve třech',t[k+'3']],['Ve čtyřech',t[k+'4']]].filter(a=>a[1]?.length);box.hidden=!L.length;box.textContent='';if(!L.length)return;
   const el=(p,n,x)=>{const e=document.createElement(n);if(x!=null)e.textContent=x;p.append(e);return e};el(box,'h2','Nejlepší skóre '+({vr:'v brýlích','3d':'ve 3D','2d':'ve 2D'})[k]);
   for(const[h,l]of L){el(box,'h3',h);const o=el(box,'ol');for(const e of l){const i=el(o,'li');el(i,'span',e.n);el(i,'small','kurník '+e.l);el(i,'b',e.s)}}}
 function begin2(){hsq=null;VR.lv=0;clearNet();shown='';tick=0;phaseKey='';msg('')}
@@ -13301,7 +13301,7 @@ $('foes').innerHTML=[['Zrzka','1 vajíčko, 100 bodů'],['Šedivák','2 vajíčk
 document.querySelectorAll('#foes canvas').forEach((c,i)=>c.getContext('2d').drawImage(spr(i===3?'ws':'fs',i,0,false,false),0,0));
 vol();radar();requestAnimationFrame(loop);
 menu('Kurník v ohrožení','Lišky jsou v kurníku. Vyžeň je vajíčky a postup dál.','Hrát sám',false);setMode(mode,true);fromHash();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('off').textContent='Verze 9. Bez internetu: připraveno'}).catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('off').textContent='Verze 10. Bez internetu: připraveno'}).catch(()=>{});
 window.__t={get GL3(){return GL3},get meI(){return meI},VR,head,renderVR,get duoInfo(){return{isPad,mateVR,mateBusy,busy}},pad,get mode(){return mode},get off(){return off},get pend(){return pend},get running(){return running},stick,setSid(v){sid=v},setMode,setFire(v){fire=v},get S(){return S},set S(v){S=v},render,radar,hud};
 }
 </script></body></html>
